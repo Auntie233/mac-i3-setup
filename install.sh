@@ -175,12 +175,17 @@ install_terminal() {
         url="$(curl -fsSL "https://formulae.brew.sh/api/cask/ghostty.json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["url"])')"
         install_dmg_app "$url" "Ghostty.app" 0
 
-        log "Installing Sarasa Term SC font for crisp 1:1 CJK / 0.5:1 Latin alignment..."
+        log "Installing Inconsolata + Sarasa Term SC fonts for Ghostty..."
+        mkdir -p "$HOME/Library/Fonts"
+        if ! ls "$HOME/Library/Fonts"/Inconsolata*.ttf >/dev/null 2>&1; then
+            curl -fL -o "$HOME/Library/Fonts/Inconsolata-Variable.ttf" \
+                "https://raw.githubusercontent.com/google/fonts/main/ofl/inconsolata/Inconsolata%5Bwdth%2Cwght%5D.ttf"
+        fi
         if ! ls "$HOME/Library/Fonts"/SarasaTermSC-*.ttf >/dev/null 2>&1; then
             local font_url
             font_url="$(github_latest_asset "be5invis/Sarasa-Gothic" '^SarasaTermSC-TTF-Unhinted-.*\.7z$')"
             curl -fL -o "$WORK_TMP/sarasa-font.7z" "$font_url"
-            mkdir -p "$WORK_TMP/sarasa-ext" "$HOME/Library/Fonts"
+            mkdir -p "$WORK_TMP/sarasa-ext"
             tar -xf "$WORK_TMP/sarasa-font.7z" -C "$WORK_TMP/sarasa-ext"
             cp "$WORK_TMP/sarasa-ext"/*.ttf "$HOME/Library/Fonts/"
         fi
