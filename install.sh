@@ -175,14 +175,14 @@ install_terminal() {
         url="$(curl -fsSL "https://formulae.brew.sh/api/cask/ghostty.json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["url"])')"
         install_dmg_app "$url" "Ghostty.app" 0
 
-        log "Installing Maple Mono NF CN font for crisp 2:1 CJK alignment..."
-        if ! ls "$HOME/Library/Fonts"/MapleMono-NF-CN-*.ttf >/dev/null 2>&1; then
+        log "Installing Sarasa Term SC font for crisp 1:1 CJK / 0.5:1 Latin alignment..."
+        if ! ls "$HOME/Library/Fonts"/SarasaTermSC-*.ttf >/dev/null 2>&1; then
             local font_url
-            font_url="$(github_latest_asset "subframe7536/maple-font" '^MapleMono-NF-CN-unhinted\.zip$')"
-            curl -fL -o "$WORK_TMP/maple-font.zip" "$font_url"
-            mkdir -p "$WORK_TMP/maple-ext" "$HOME/Library/Fonts"
-            unzip -qo "$WORK_TMP/maple-font.zip" -d "$WORK_TMP/maple-ext"
-            cp "$WORK_TMP/maple-ext"/*.ttf "$HOME/Library/Fonts/"
+            font_url="$(github_latest_asset "be5invis/Sarasa-Gothic" '^SarasaTermSC-TTF-Unhinted-.*\.7z$')"
+            curl -fL -o "$WORK_TMP/sarasa-font.7z" "$font_url"
+            mkdir -p "$WORK_TMP/sarasa-ext" "$HOME/Library/Fonts"
+            tar -xf "$WORK_TMP/sarasa-font.7z" -C "$WORK_TMP/sarasa-ext"
+            cp "$WORK_TMP/sarasa-ext"/*.ttf "$HOME/Library/Fonts/"
         fi
     fi
 
