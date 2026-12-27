@@ -9,7 +9,7 @@
 | **平铺窗口管理** | **AeroSpace** + **JankyBorders** | `Option` 作为 `$mod`，1-9 数字工作区无动画秒切、Hyprland 同款彩色聚焦边框、自动浮动小窗 |
 | **无边框半透明终端** | **Ghostty** + **Inconsolata / Sarasa Term SC** | 隐藏 macOS 红黄绿标题栏 + 原生毛玻璃半透明 + 关窗即退 + 中英文分离（英文 Inconsolata、中文更纱黑体） |
 | **纯净原生启动器** | **TaiLauncher**（自研 Swift/AppKit） | 类似 Linux `rofi`，零冗余无 Store，自动同步当前主题配色与毛玻璃，支持中/英/拼音缩写搜索，常驻内存极低 |
-| **5 套联动主题** | **`tai-theme`**（移植自 `omarchy-themes`） | 一键联动：桌面壁纸 + macOS 深浅模式 + JankyBorders 边框色 + AeroSpace 间距 + Ghostty & Terminal 配色 |
+| **7 套联动主题** | **`tai-theme`**（移植自 `omarchy-themes`） | 一键联动：桌面壁纸 + macOS 深浅模式 + JankyBorders 边框色 + AeroSpace 间距 + Ghostty & Terminal 配色 |
 | **AI CLI 套件** | **Antigravity CLI (`agy`)** + **Codex CLI (`codex`)** | 官方原生安装包 + 封装为 `Option + D` 可直接用 Ghostty 启动的 `.app` |
 | **免费数据库工具** | **Beekeeper Studio** + **LazySQL** + **Tiny RDM** | 多库 SQL 图形界面 + 终端键盘流 SQL + 轻量免费 Redis 客户端 |
 | **极简 Dock** | **macOS 紧凑常驻 Dock** | 图标缩至 `36px`、常驻显示、关闭放大特效与“最近使用”区，小巧克制不抢画面 |
@@ -35,14 +35,14 @@ cd mac-i3-setup
 ./install.sh --wm             # 仅安装 AeroSpace + JankyBorders + ~/.aerospace.toml
 ./install.sh --terminal       # 仅安装 Ghostty + 无标题栏毛玻璃配置
 ./install.sh --launcher       # 仅编译安装 TaiLauncher.app + CLI 启动器封装
-./install.sh --themes         # 仅部署 5 套主题（自动拉取壁纸并生成 Terminal 配色）
+./install.sh --themes         # 仅部署 7 套主题（自动拉取壁纸并生成 Terminal 配色）
 ./install.sh --cli            # 仅安装 agy + codex CLI
 ./install.sh --db             # 仅安装 Beekeeper Studio + LazySQL + Tiny RDM
 ./install.sh --dock           # 仅优化 macOS Dock（36px 紧凑常驻 + 隐藏最近使用）
 ./install.sh --no-wallpapers  # 跳过从私有仓库拉取壁纸
 ```
 
-> **壁纸说明**：本仓库不包含受版权限制的原版壁纸文件。`install.sh` 默认会通过 SSH 从 `OMARCHY_THEMES_REPO`（默认 `git@github.com:Auntie233/omarchy-themes.git`）自动拉取 5 张壁纸到 `~/.config/tai-themes/wallpapers/`；如果当前机器尚未配置该私有仓库权限，安装脚本会自动跳过壁纸步骤，其余配色、边框和终端主题均可正常生效。
+> **壁纸说明**：本仓库不包含受版权限制的原版壁纸文件。`install.sh` 默认会通过 SSH 从 `OMARCHY_THEMES_REPO`（默认 `git@github.com:Auntie233/omarchy-themes.git`）自动拉取 7 张壁纸到 `~/.config/tai-themes/wallpapers/`；如果当前机器尚未配置该私有仓库权限，安装脚本会自动跳过壁纸步骤，其余配色、边框和终端主题均可正常生效。
 
 ---
 
@@ -53,7 +53,7 @@ cd mac-i3-setup
 | 快捷键 | 功能 |
 | --- | --- |
 | `Option + Enter` | 新建无标题栏毛玻璃 **Ghostty** 终端 |
-| `Option + D` | 呼出 / 收起纯净启动器 **TaiLauncher**（应用 + 5 套主题） |
+| `Option + D` | 呼出 / 收起纯净启动器 **TaiLauncher**（应用 + 7 套主题） |
 | `Option + Q` | 关闭当前窗口（Ghostty 关窗即彻底退出；微信/钉钉等后台常驻） |
 | `Option + Shift + Q` | 弹窗确认后彻底退出当前整个 App（`Enter` 确认 / `Esc` 取消） |
 | `Option + ← / ↓ / ↑ / →` | 切换窗口焦点 |
@@ -72,7 +72,7 @@ cd mac-i3-setup
 
 ---
 
-## 5 套 macOS 联动主题
+## 7 套 macOS 联动主题
 
 ```bash
 tai-theme list              # 查看所有主题与当前激活项
@@ -81,10 +81,12 @@ tai-theme 02                # 02 最后一枚游戏币（深色 · 亮青边框 
 tai-theme 03                # 03 雪满雄关（深色 · 朱红细边 #FF7969）
 tai-theme 04                # 04 星期天的阁楼（浅色 · 梅紫描边 #371D40）
 tai-theme 12                # 12 山海遗机（浅色 · 赭金细边 #955922）
+tai-theme 14                # 14 雪霁出关（浅色 · 赭金细边 #926729）
+tai-theme 15                # 15 晴海环线（浅色 · 海青边框 #006979）
 tai-theme opacity 0.80      # 自定义 Ghostty 终端不透明度（0.30 ~ 1.00 或 auto）
 ```
 
-也可直接按 `Option + D` 搜索中文主题名（如 `夜渡`、`阁楼`、`山海`）回车秒切。
+也可直接按 `Option + D` 搜索中文主题名（如 `夜渡`、`阁楼`、`山海`、`雪霁`、`晴海`）回车秒切。
 
 ---
 

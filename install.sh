@@ -39,7 +39,7 @@ Options:
   --wm             Install AeroSpace + build JankyBorders + deploy ~/.aerospace.toml
   --terminal       Install Ghostty + deploy borderless translucent config
   --launcher       Build & install native Swift TaiLauncher.app + CLI app wrappers
-  --themes         Deploy 5 Tai themes, generate Terminal profiles, fetch wallpapers
+  --themes         Deploy 7 Tai themes, generate Terminal profiles, fetch wallpapers
   --cli            Install Antigravity CLI (agy) + OpenAI Codex CLI (codex)
   --db             Install Beekeeper Studio + LazySQL + Tiny RDM
   --dock           Configure compact macOS Dock (36px, always visible, no recents)
@@ -237,7 +237,7 @@ install_db_tools() {
 }
 
 install_themes() {
-    log "Deploying 5 Tai · Omarchy macOS themes..."
+    log "Deploying 7 Tai · Omarchy macOS themes..."
     mkdir -p "$THEMES_DIR/wallpapers" "$THEMES_DIR/terminal-profiles"
     render_tmpl "$REPO_DIR/themes/themes.json.tmpl" "$THEMES_DIR/themes.json"
     install -m 755 "$REPO_DIR/bin/tai-theme" "$LOCAL_BIN/tai-theme"
@@ -253,7 +253,9 @@ install_themes() {
                 "tai-last-credit:1-last-credit.jpg:last-credit.jpg" \
                 "tai-snow-pass:1-snow-pass.jpg:snow-pass.jpg" \
                 "tai-sunday-attic:1-sunday-attic.jpg:sunday-attic.jpg" \
-                "tai-celestial-engine:1-celestial-engine.jpg:celestial-engine.jpg"
+                "tai-celestial-engine:1-celestial-engine.jpg:celestial-engine.jpg" \
+                "tai-snow-gate:1-snow-gate.jpg:snow-gate.jpg" \
+                "tai-sunrail:01-sunrail.png:sunrail.png"
             do
                 IFS=':' read -r tdir src dst <<< "$pair"
                 if [ -f "$WORK_TMP/omarchy-themes/themes/$tdir/backgrounds/$src" ]; then
@@ -343,8 +345,8 @@ Done! Next steps on a fresh Mac:
   1. Launch AeroSpace.app and grant Accessibility permission in:
      System Settings -> Privacy & Security -> Accessibility
   2. Open a new terminal (or press Option + Enter) to load ~/.zshrc PATH
-  3. Press Option + D for TaiLauncher (apps + 5 themes)
-  4. Run `tai-theme list` to switch between the 5 macOS themes anytime
+  3. Press Option + D for TaiLauncher (apps + 7 themes)
+  4. Run `tai-theme list` to switch between the 7 macOS themes anytime
 ========================================================================
 EOF
 }
