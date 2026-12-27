@@ -1,0 +1,177 @@
+#!/usr/bin/env bash
+# tai-mode: One-click switcher between i3/Omarchy desktop mode and native macOS mode
+set -euo pipefail
+
+LOCAL_BIN="$HOME/.local/bin"
+THEMES_DIR="$HOME/.config/tai-themes"
+MODE_FILE="$THEMES_DIR/mode"
+THEME_STATE="$THEMES_DIR/current"
+MACOS_WP_OVERRIDE="$THEMES_DIR/macos-wallpaper"
+AEROSPACE_CFG="$HOME/.aerospace.toml"
+
+mkdir -p "$THEMES_DIR"
+
+notify() {
+    local title="$1" msg="$2"
+    osascript -e "display notification \"$msg\" with title \"$title\"" >/dev/null 2>&1 || true
+}
+
+set_aerospace_login() {
+    local val="$1" # true or false
+    if [ -f "$AEROSPACE_CFG" ]; then
+        python3 -c '
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1])
+txt = re.sub(r"(?m)^start-at-login\s*=\s*(true|false)", f"start-at-login = {sys.argv[2]}", p.read_text(encoding="utf-8"))
+p.write_text(txt, encoding="utf-8")
+' "$AEROSPACE_CFG" "$val"
+    fi
+}
+
+pick_macos_wallpaper() {
+    if [ -f "$MACOS_WP_OVERRIDE" ]; then
+        local custom
+        custom="$(cat "$MACOS_WP_OVERRIDE" | tr -d '\r\n')"
+        if [ -f "$custom" ]; then
+            echo "$custom"
+            return 0
+        fi
+    fi
+    for candidate in \
+        "/System/Library/Desktop Pictures/Tahoe.heic" \
+        "/System/Library/Desktop Pictures/Sequoia.heic" \
+        "/System/Library/Desktop Pictures/Sonoma.heic" \
+        "/System/Library/Desktop Pictures/Mac Blue.heic"
+    do
+        if [ -f "$candidate" ]; then
+            echo "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+is_i3_active() {
+    pgrep -x AeroSpace >/dev/null 2>&1
+}
+
+switch_to_macos() {
+    set_aerospace_login "false"
+
+    # 1. Stop AeroSpace, JankyBorders, and TaiLauncher
+    if [ -x "$LOCAL_BIN/aerospace" ]; then
+        "$LOCAL_BIN/aerospace" quit-server >/dev/null 2>&1 || true
+    fi
+    sleep 0.3
+    pkill -x AeroSpace >/dev/null 2>&1 || true
+    pkill -x borders >/dev/null 2>&1 || true
+    pkill -x TaiLauncher >/dev/null 2>&1 || true
+
+    # 2. Restore default macOS Dock
+    defaults delete com.apple.dock tilesize >/dev/null 2>&1 || true
+    defaults delete com.apple.dock show-recents >/dev/null 2>&1 || true
+    defaults delete com.apple.dock autohide >/dev/null 2>&1 || true
+    defaults delete com.apple.dock magnification >/dev/null 2>&1 || true
+    defaults delete com.apple.dock autohide-delay >/dev/null 2>&1 || true
+    defaults delete com.apple.dock autohide-time-modifier >/dev/null 2>&1 || true
+    killall Dock >/dev/null 2>&1 || true
+
+    # 3. Restore native Terminal.app Basic profile
+    defaults write com.apple.Terminal "Default Window Settings" -string "Basic" >/dev/null 2>&1 || true
+    defaults write com.apple.Terminal "Startup Window Settings" -string "Basic" >/dev/null 2>&1 || true
+
+    # 4. Restore native macOS wallpaper & light appearance
+    local wp
+    if wp="$(pick_macos_wallpaper)"; then
+        osascript -e "tell application \"System Events\" to tell every desktop to set picture to POSIX file \"$wp\"" >/dev/null 2>&1 || true
+    fi
+    osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to false' >/dev/null 2>&1 || true
+
+    echo "macos" > "$MODE_FILE"
+    echo "已切换为：macOS 原生风格（已关闭 AeroSpace / 彩色边框 / 恢复默认 Dock 与壁纸）"
+    notify "桌面风格切换" "已切回 macOS 原生风格（在 Spotlight 搜「切换桌面风格」可随时切回 i3）"
+}
+
+switch_to_i3() {
+    set_aerospace_login "true"
+
+    # 1. Restore compact 36px always-visible Dock first so AeroSpace reads accurate screen height
+    defaults write com.apple.dock autohide -bool false
+    defaults write com.apple.dock tilesize -int 36
+    defaults write com.apple.dock magnification -bool false
+    defaults write com.apple.dock show-recents -bool false
+    killall Dock >/dev/null 2>&1 || true
+    sleep 0.6
+
+    # 2. Re-apply last Tai theme (wallpaper + dark/light + gaps + Ghostty/Terminal + JankyBorders)
+    local last_theme="tai-night-ferry"
+    if [ -f "$THEME_STATE" ]; then
+        local saved
+        saved="$(tr -d '[:space:]' < "$THEME_STATE")"
+        if [ -n "$saved" ]; then
+            last_theme="$saved"
+        fi
+    fi
+    if [ -x "$LOCAL_BIN/tai-theme" ]; then
+        "$LOCAL_BIN/tai-theme" set "$last_theme" >/dev/null 2>&1 || true
+    fi
+
+    # 3. Launch AeroSpace and TaiLauncher daemon
+    open -a /Applications/AeroSpace.app >/dev/null 2>&1 || true
+    if [ -x "$LOCAL_BIN/tai-launcher" ]; then
+        "$LOCAL_BIN/tai-launcher" --daemon >/dev/null 2>&1 || true
+    fi
+
+    echo "i3" > "$MODE_FILE"
+    echo "已切换为：i3 极简风格（主题：$last_theme，AeroSpace + JankyBorders + TaiLauncher 已启动）"
+    notify "桌面风格切换" "已切换到 i3 极简风格（主题：$last_theme）"
+}
+
+show_status() {
+    local mode="macos"
+    if is_i3_active; then
+        mode="i3"
+    fi
+    local borders_st="stopped" launcher_st="stopped" theme="未设置"
+    pgrep -x borders >/dev/null 2>&1 && borders_st="running"
+    pgrep -x TaiLauncher >/dev/null 2>&1 && launcher_st="running"
+    [ -f "$THEME_STATE" ] && theme="$(tr -d '[:space:]' < "$THEME_STATE")"
+    echo "当前模式：$mode"
+    echo "  AeroSpace   : $(is_i3_active && echo running || echo stopped)"
+    echo "  JankyBorders: $borders_st"
+    echo "  TaiLauncher : $launcher_st"
+    echo "  当前主题    : $theme"
+}
+
+case "${1:-toggle}" in
+    toggle)
+        if is_i3_active; then
+            switch_to_macos
+        else
+            switch_to_i3
+        fi
+        ;;
+    macos|native|mac|off)
+        switch_to_macos
+        ;;
+    i3|on|wm)
+        switch_to_i3
+        ;;
+    status)
+        show_status
+        ;;
+    -h|--help|help)
+        cat <<'EOF'
+用法：tai-mode [toggle | i3 | macos | status]
+
+  toggle  在 i3 极简风格与 macOS 原生风格之间一键切换（默认）
+  i3      立即切换到 i3 风格（AeroSpace + 边框 + 主题 + 紧凑 Dock）
+  macos   立即切回 macOS 原生风格（关闭平铺与边框，恢复默认 Dock 与壁纸）
+  status  查看当前运行模式与组件状态
+EOF
+        ;;
+    *)
+        echo "未知参数：$1（支持 toggle | i3 | macos | status）" >&2
+        exit 1
+        ;;
+esac

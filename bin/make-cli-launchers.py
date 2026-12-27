@@ -35,6 +35,19 @@ APPS = [
         "bundle_id": "local.maci3.lazysql",
         "icon_candidates": [GHOSTTY_ICON],
         "bin": LOCAL_BIN / "lazysql",
+        "direct": False,
+    },
+    {
+        "app_name": "切换桌面风格",
+        "exec_name": "TaiModeToggle",
+        "bundle_id": "local.maci3.tai-mode-toggle",
+        "icon_candidates": [
+            "/Applications/AeroSpace.app/Contents/Resources/AppIcon.icns",
+            GHOSTTY_ICON,
+        ],
+        "bin": LOCAL_BIN / "tai-mode",
+        "direct": True,
+        "direct_args": ["toggle"],
     },
 ]
 
@@ -60,20 +73,35 @@ def main():
         macos_dir.mkdir(parents=True)
         res_dir.mkdir(parents=True)
 
-        cmd = f'cd "$HOME" && exec "{a["bin"]}"'
-        cmd_esc = cmd.replace("\\", "\\\\").replace('"', '\\"')
-        c_src = (
-            "#include <unistd.h>\n"
-            "int main(void) {\n"
-            "    char *argv[] = {\n"
-            '        "/usr/bin/open", "-na", "/Applications/Ghostty.app",\n'
-            f'        "--args", "-e", "/bin/zsh", "-lic", "{cmd_esc}",\n'
-            "        NULL\n"
-            "    };\n"
-            '    execv("/usr/bin/open", argv);\n'
-            "    return 1;\n"
-            "}\n"
-        )
+        if a.get("direct"):
+            bin_esc = str(a["bin"]).replace("\\", "\\\\").replace('"', '\\"')
+            extra = ", ".join(f'"{arg}"' for arg in a.get("direct_args", []))
+            extra_part = f", {extra}" if extra else ""
+            c_src = (
+                "#include <unistd.h>\n"
+                "int main(void) {\n"
+                "    char *argv[] = {\n"
+                f'        "{bin_esc}"{extra_part}, NULL\n'
+                "    };\n"
+                f'    execv("{bin_esc}", argv);\n'
+                "    return 1;\n"
+                "}\n"
+            )
+        else:
+            cmd = f'cd "$HOME" && exec "{a["bin"]}"'
+            cmd_esc = cmd.replace("\\", "\\\\").replace('"', '\\"')
+            c_src = (
+                "#include <unistd.h>\n"
+                "int main(void) {\n"
+                "    char *argv[] = {\n"
+                '        "/usr/bin/open", "-na", "/Applications/Ghostty.app",\n'
+                f'        "--args", "-e", "/bin/zsh", "-lic", "{cmd_esc}",\n'
+                "        NULL\n"
+                "    };\n"
+                '    execv("/usr/bin/open", argv);\n'
+                "    return 1;\n"
+                "}\n"
+            )
         c_path = Path(f"/tmp/{a['exec_name']}.c")
         c_path.write_text(c_src, encoding="utf-8")
         subprocess.run(["clang", "-O2", str(c_path), "-o", str(macos_dir / a["exec_name"])], check=True)

@@ -13,6 +13,7 @@
 | **AI CLI 套件** | **Antigravity CLI (`agy`)** + **Codex CLI (`codex`)** | 官方原生安装包 + 封装为 `Option + D` 可直接用 Ghostty 启动的 `.app` |
 | **免费数据库工具** | **Beekeeper Studio** + **LazySQL** + **Tiny RDM** | 多库 SQL 图形界面 + 终端键盘流 SQL + 轻量免费 Redis 客户端 |
 | **极简 Dock** | **macOS 紧凑常驻 Dock** | 图标缩至 `36px`、常驻显示、关闭放大特效与“最近使用”区，小巧克制不抢画面 |
+| **一键风格切换** | **`tai-mode`** + **`切换桌面风格.app`** | 一键在 **i3 极简风格** 与 **macOS 原生风格** 间自由往返（同步启停 AeroSpace / 边框 / 启动器、还原或应用 Dock / 壁纸 / 开机自启） |
 
 ---
 
@@ -84,6 +85,23 @@ tai-theme opacity 0.80      # 自定义 Ghostty 终端不透明度（0.30 ~ 1.00
 ```
 
 也可直接按 `Option + D` 搜索中文主题名（如 `夜渡`、`阁楼`、`山海`）回车秒切。
+
+---
+
+## 一键切换风格（i3 ↔ macOS 原生）
+
+随时可以在 **i3 平铺风格** 与 **macOS 原生风格** 之间一键往返：
+
+```bash
+tai-mode toggle   # 一键切换（i3 ↔ macOS 原生）
+tai-mode macos    # 切回 macOS 原生风格（关闭 AeroSpace/边框/启动器，还原默认 Dock、壁纸与开机自启）
+tai-mode i3       # 切回 i3 极简风格（恢复上次使用的 Tai 主题、36px Dock、AeroSpace 与边框）
+tai-mode status   # 查看当前模式与组件状态
+```
+
+也可以直接通过图形入口操作：
+- **在 i3 模式下**：按 `Option + D` 搜 **`切换桌面风格`**（或 `macos` / `原生`）回车。
+- **在 macOS 原生模式下**：按 Spotlight `Cmd + Space` 搜 **`切换桌面风格`** 回车，或直接点击 `/Applications/切换桌面风格.app`（可拖到 Dock 一键点击）。
 
 ---
 

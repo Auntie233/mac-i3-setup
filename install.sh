@@ -160,9 +160,10 @@ install_wm() {
         chmod +x "$LOCAL_BIN/borders"
     fi
 
-    log "Deploying ~/.aerospace.toml and tai-quit-app..."
+    log "Deploying ~/.aerospace.toml, tai-quit-app, and tai-mode..."
     render_tmpl "$REPO_DIR/aerospace/aerospace.toml.tmpl" "$HOME/.aerospace.toml"
     install -m 755 "$REPO_DIR/bin/tai-quit-app" "$LOCAL_BIN/tai-quit-app"
+    install -m 755 "$REPO_DIR/bin/tai-mode" "$LOCAL_BIN/tai-mode"
     if [ -x "$LOCAL_BIN/aerospace" ]; then
         "$LOCAL_BIN/aerospace" reload-config 2>/dev/null || true
     fi
