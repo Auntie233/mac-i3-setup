@@ -2,16 +2,32 @@
 PID_FILE="/tmp/tai-launcher.pid"
 APP_BIN="/Applications/TaiLauncher.app/Contents/MacOS/TaiLauncher"
 
-if [ -f "$PID_FILE" ]; then
-  PID="$(cat "$PID_FILE" 2>/dev/null || true)"
-  if [ -n "$PID" ] && kill -0 "$PID" 2>/dev/null; then
-    kill -USR1 "$PID"
+is_running() {
+  if [ -f "$PID_FILE" ]; then
+    PID="$(cat "$PID_FILE" 2>/dev/null || true)"
+    if [ -n "$PID" ] && kill -0 "$PID" 2>/dev/null; then
+      echo "$PID"
+      return 0
+    fi
+  fi
+  PID="$(pgrep -x TaiLauncher 2>/dev/null | head -n 1 || true)"
+  if [ -n "$PID" ]; then
+    echo "$PID"
+    return 0
+  fi
+  return 1
+}
+
+if [ "${1:-}" = "--daemon" ]; then
+  if is_running >/dev/null; then
     exit 0
   fi
+  nohup "$APP_BIN" >/dev/null 2>&1 &
+  exit 0
 fi
 
-if pgrep -x TaiLauncher >/dev/null 2>&1; then
-  pkill -USR1 -x TaiLauncher
+if PID="$(is_running)"; then
+  kill -USR1 "$PID"
   exit 0
 fi
 

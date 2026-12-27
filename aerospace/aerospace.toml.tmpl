@@ -9,7 +9,7 @@ auto-reload-config = true
 # AeroSpace 启动时自动恢复当前主题的 JankyBorders 彩色窗口边框 + 预热 TaiLauncher
 after-startup-command = [
     'exec-and-forget __HOME__/.local/bin/tai-theme borders-start',
-    'exec-and-forget /Applications/TaiLauncher.app/Contents/MacOS/TaiLauncher',
+    'exec-and-forget __HOME__/.local/bin/tai-launcher --daemon',
 ]
 
 enable-normalization-flatten-containers = true

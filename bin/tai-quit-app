@@ -48,8 +48,19 @@ APPLESCRIPT
 
 if [ "$CHOICE" = "彻底退出" ]; then
     if [ -n "$BUNDLE_ID" ]; then
-        osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 || kill -TERM "$APP_PID" 2>/dev/null || true
-    elif [ -n "$APP_PID" ]; then
+        osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 || true
+    fi
+    if [ -n "$APP_PID" ]; then
+        # 等待优雅退出（最多 3 秒），避免 Electron/macOS 应用卡在半退出无窗口状态
+        for _ in 1 2 3 4 5 6; do
+            kill -0 "$APP_PID" 2>/dev/null || exit 0
+            sleep 0.5
+        done
         kill -TERM "$APP_PID" 2>/dev/null || true
+        for _ in 1 2 3 4; do
+            kill -0 "$APP_PID" 2>/dev/null || exit 0
+            sleep 0.5
+        done
+        kill -KILL "$APP_PID" 2>/dev/null || true
     fi
 fi
