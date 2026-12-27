@@ -95,15 +95,31 @@ switch_to_macos() {
 switch_to_i3() {
     set_aerospace_login "true"
 
-    # 1. Restore compact 36px always-visible Dock first so AeroSpace reads accurate screen height
+    # 1. Stop any running AeroSpace first so it starts fresh after Dock settles
+    if is_i3_active; then
+        "$LOCAL_BIN/aerospace" quit-server >/dev/null 2>&1 || true
+        sleep 0.3
+        pkill -x AeroSpace >/dev/null 2>&1 || true
+    fi
+
+    # 2. Restore compact 36px always-visible Dock and WAIT until visibleFrame actually shrinks
     defaults write com.apple.dock autohide -bool false
     defaults write com.apple.dock tilesize -int 36
     defaults write com.apple.dock magnification -bool false
     defaults write com.apple.dock show-recents -bool false
     killall Dock >/dev/null 2>&1 || true
-    sleep 0.6
+    sleep 0.5
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+        local dock_h
+        dock_h="$(osascript -l JavaScript -e 'ObjC.import("AppKit"); Math.round($.NSScreen.mainScreen.visibleFrame.origin.y)' 2>/dev/null || echo 999)"
+        if pgrep -x Dock >/dev/null 2>&1 && [ "$dock_h" -gt 0 ] && [ "$dock_h" -le 64 ]; then
+            break
+        fi
+        sleep 0.25
+    done
+    sleep 0.4
 
-    # 2. Re-apply last Tai theme (wallpaper + dark/light + gaps + Ghostty/Terminal + JankyBorders)
+    # 3. Re-apply last Tai theme (wallpaper + dark/light + gaps + Ghostty/Terminal + JankyBorders)
     local last_theme="tai-night-ferry"
     if [ -f "$THEME_STATE" ]; then
         local saved
