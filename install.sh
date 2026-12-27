@@ -42,7 +42,7 @@ Options:
   --themes         Deploy 5 Tai themes, generate Terminal profiles, fetch wallpapers
   --cli            Install Antigravity CLI (agy) + OpenAI Codex CLI (codex)
   --db             Install Beekeeper Studio + LazySQL + Tiny RDM
-  --dock           Configure compact auto-hiding macOS Dock (36px, no recents)
+  --dock           Configure compact macOS Dock (36px, always visible, no recents)
   --configs-only   Only deploy configs, scripts, TaiLauncher, and themes (skip app downloads)
   --no-wallpapers  Skip cloning private omarchy-themes repo for wallpapers
   -h, --help       Show this help
@@ -294,13 +294,11 @@ EOF
 }
 
 configure_dock() {
-    log "Configuring compact auto-hiding macOS Dock..."
-    defaults write com.apple.dock autohide -bool true
+    log "Configuring compact macOS Dock (36px, always visible)..."
+    defaults write com.apple.dock autohide -bool false
     defaults write com.apple.dock tilesize -int 36
     defaults write com.apple.dock magnification -bool false
     defaults write com.apple.dock show-recents -bool false
-    defaults write com.apple.dock autohide-delay -float 0.12
-    defaults write com.apple.dock autohide-time-modifier -float 0.18
     killall Dock 2>/dev/null || true
 }
 

@@ -12,7 +12,7 @@
 | **5 套联动主题** | **`tai-theme`**（移植自 `omarchy-themes`） | 一键联动：桌面壁纸 + macOS 深浅模式 + JankyBorders 边框色 + AeroSpace 间距 + Ghostty & Terminal 配色 |
 | **AI CLI 套件** | **Antigravity CLI (`agy`)** + **Codex CLI (`codex`)** | 官方原生安装包 + 封装为 `Option + D` 可直接用 Ghostty 启动的 `.app` |
 | **免费数据库工具** | **Beekeeper Studio** + **LazySQL** + **Tiny RDM** | 多库 SQL 图形界面 + 终端键盘流 SQL + 轻量免费 Redis 客户端 |
-| **极简 Dock** | **macOS Dock 自动隐藏优化** | 自动隐藏、图标缩至 `36px`、隐藏“最近使用”区、加快弹出动画，整块屏幕留给平铺窗口 |
+| **极简 Dock** | **macOS 紧凑常驻 Dock** | 图标缩至 `36px`、常驻显示、关闭放大特效与“最近使用”区，小巧克制不抢画面 |
 
 ---
 
@@ -37,7 +37,7 @@ cd mac-i3-setup
 ./install.sh --themes         # 仅部署 5 套主题（自动拉取壁纸并生成 Terminal 配色）
 ./install.sh --cli            # 仅安装 agy + codex CLI
 ./install.sh --db             # 仅安装 Beekeeper Studio + LazySQL + Tiny RDM
-./install.sh --dock           # 仅优化 macOS Dock（自动隐藏 + 36px 紧凑图标 + 隐藏最近使用）
+./install.sh --dock           # 仅优化 macOS Dock（36px 紧凑常驻 + 隐藏最近使用）
 ./install.sh --no-wallpapers  # 跳过从私有仓库拉取壁纸
 ```
 
