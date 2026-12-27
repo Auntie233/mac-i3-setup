@@ -1,0 +1,18 @@
+#!/bin/sh
+PID_FILE="/tmp/tai-launcher.pid"
+APP_BIN="/Applications/TaiLauncher.app/Contents/MacOS/TaiLauncher"
+
+if [ -f "$PID_FILE" ]; then
+  PID="$(cat "$PID_FILE" 2>/dev/null || true)"
+  if [ -n "$PID" ] && kill -0 "$PID" 2>/dev/null; then
+    kill -USR1 "$PID"
+    exit 0
+  fi
+fi
+
+if pgrep -x TaiLauncher >/dev/null 2>&1; then
+  pkill -USR1 -x TaiLauncher
+  exit 0
+fi
+
+nohup "$APP_BIN" --show >/dev/null 2>&1 &

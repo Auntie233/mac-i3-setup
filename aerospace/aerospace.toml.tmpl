@@ -1,0 +1,182 @@
+# AeroSpace 配置（纯正 i3wm 风格 + macOS 无冲突优化）
+# 模板由 install.sh 自动替换 __HOME__ 后部署到 ~/.aerospace.toml
+
+config-version = 2
+
+start-at-login = true
+auto-reload-config = true
+
+# AeroSpace 启动时自动恢复当前主题的 JankyBorders 彩色窗口边框 + 预热 TaiLauncher
+after-startup-command = [
+    'exec-and-forget __HOME__/.local/bin/tai-theme borders-start',
+    'exec-and-forget /Applications/TaiLauncher.app/Contents/MacOS/TaiLauncher',
+]
+
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = true
+
+accordion-padding = 30
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'auto'
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+automatically-unhide-macos-hidden-apps = true
+
+persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
+
+on-mode-changed = ""
+focus-follows-mouse.enabled = false
+key-mapping.preset = 'qwerty'
+
+# i3-gaps 风格窗口间距（由 tai-theme 按当前主题自动同步）
+[gaps]
+inner.horizontal = 8
+inner.vertical   = 8
+outer.left       = 8
+outer.bottom     = 8
+outer.top        = 8
+outer.right      = 8
+
+# ==============================================================================
+# 主模式按键绑定（以 Option/Alt 作为 i3 的 $mod，不碰 Cmd/Ctrl/Option+Space）
+# ==============================================================================
+[mode.main.binding]
+
+    # Option + Enter：新建无标题栏毛玻璃半透明 Ghostty 终端
+    alt-enter = 'exec-and-forget open -na /Applications/Ghostty.app'
+
+    # Option + D：毫秒级呼出纯净自研启动器 TaiLauncher（类似 i3 rofi）
+    alt-d = 'exec-and-forget __HOME__/.local/bin/tai-launcher'
+
+    # Option + Q：关闭当前窗口（Ghostty 关窗即退；微信等后台常驻）
+    alt-q = 'close'
+
+    # Option + Shift + Q：弹窗确认后彻底退出当前应用（Enter 确认 / Esc 取消）
+    alt-shift-q = 'exec-and-forget __HOME__/.local/bin/tai-quit-app'
+
+    # Option + F：当前窗口全屏切换（无 macOS 动画）
+    alt-f = 'fullscreen'
+
+    # Option + Shift + Space：切换当前窗口浮动/平铺
+    alt-shift-space = 'layout floating tiling'
+
+    # Option + Shift + C：手动重载配置
+    alt-shift-c = 'reload-config'
+
+    # 布局切换
+    alt-e = 'layout tiles horizontal vertical'
+    alt-w = 'layout accordion horizontal vertical'
+
+    # 方向键切换焦点
+    alt-left = 'focus left'
+    alt-down = 'focus down'
+    alt-up = 'focus up'
+    alt-right = 'focus right'
+
+    # 方向键移动窗口位置
+    alt-shift-left = 'move left'
+    alt-shift-down = 'move down'
+    alt-shift-up = 'move up'
+    alt-shift-right = 'move right'
+
+    # 调整窗口大小
+    alt-minus = 'resize smart -50'
+    alt-equal = 'resize smart +50'
+    alt-r = 'mode resize'
+
+    # 1-9 数字工作区切换（无动画秒切）
+    alt-1 = 'workspace 1'
+    alt-2 = 'workspace 2'
+    alt-3 = 'workspace 3'
+    alt-4 = 'workspace 4'
+    alt-5 = 'workspace 5'
+    alt-6 = 'workspace 6'
+    alt-7 = 'workspace 7'
+    alt-8 = 'workspace 8'
+    alt-9 = 'workspace 9'
+
+    # 将当前窗口移至指定工作区
+    alt-shift-1 = 'move-node-to-workspace 1'
+    alt-shift-2 = 'move-node-to-workspace 2'
+    alt-shift-3 = 'move-node-to-workspace 3'
+    alt-shift-4 = 'move-node-to-workspace 4'
+    alt-shift-5 = 'move-node-to-workspace 5'
+    alt-shift-6 = 'move-node-to-workspace 6'
+    alt-shift-7 = 'move-node-to-workspace 7'
+    alt-shift-8 = 'move-node-to-workspace 8'
+    alt-shift-9 = 'move-node-to-workspace 9'
+
+    # 工作区与多显示器便捷切换
+    alt-tab = 'workspace-back-and-forth'
+    alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
+
+    # 进阶维护模式
+    alt-shift-semicolon = 'mode service'
+
+# ==============================================================================
+# Resize 调整大小模式（Option + R 进入，Esc / Enter 退出）
+# ==============================================================================
+[mode.resize.binding]
+    left = 'resize width -50'
+    down = 'resize height +50'
+    up = 'resize height -50'
+    right = 'resize width +50'
+    minus = 'resize smart -50'
+    equal = 'resize smart +50'
+    b = ['balance-sizes', 'mode main']
+    enter = 'mode main'
+    esc = 'mode main'
+    alt-r = 'mode main'
+
+# ==============================================================================
+# Service 维护模式（Option + Shift + ; 进入）
+# ==============================================================================
+[mode.service.binding]
+    esc = ['reload-config', 'mode main']
+    r = ['flatten-workspace-tree', 'mode main']
+    b = ['balance-sizes', 'mode main']
+    f = ['layout floating tiling', 'mode main']
+    backspace = ['close-all-windows-but-current', 'mode main']
+
+    alt-shift-left = ['join-with left', 'mode main']
+    alt-shift-down = ['join-with down', 'mode main']
+    alt-shift-up = ['join-with up', 'mode main']
+    alt-shift-right = ['join-with right', 'mode main']
+
+# ==============================================================================
+# 自动浮动规则（适合小工具/弹窗型 App，避免打乱平铺布局）
+# ==============================================================================
+[[on-window-detected]]
+if.app-id = 'com.apple.systempreferences'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.calculator'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.ActivityMonitor'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.finder'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.tencent.xinWeChat'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.tencent.qq'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'io.github.clash-verge-rev.clash-verge-rev'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'org.openvpn.client.app'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'local.maci3.tai-launcher'
+run = 'layout floating'

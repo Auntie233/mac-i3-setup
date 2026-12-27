@@ -1,0 +1,55 @@
+#!/bin/bash
+set -euo pipefail
+
+AEROSPACE_BIN="$HOME/.local/bin/aerospace"
+if [ ! -x "$AEROSPACE_BIN" ]; then
+    exit 0
+fi
+
+INFO="$("$AEROSPACE_BIN" list-windows --focused --format '%{app-name}|%{app-bundle-id}|%{app-pid}' 2>/dev/null || true)"
+if [ -z "$INFO" ]; then
+    exit 0
+fi
+
+IFS='|' read -r APP_NAME BUNDLE_ID APP_PID <<< "$INFO"
+
+# 安全保护：避免误杀系统核心进程或窗口管理器本身
+case "$BUNDLE_ID" in
+    com.apple.finder|bobko.aerospace|local.maci3.tai-launcher|local.taihao.tai-launcher)
+        exit 0
+        ;;
+esac
+
+# 弹出键盘可操控确认框（Enter = 彻底退出，Esc = 取消）
+CHOICE="$(osascript - "$APP_NAME" <<'APPLESCRIPT' 2>/dev/null || true
+on run argv
+    set appName to item 1 of argv
+    set msg to "确定要彻底退出「" & appName & "」进程吗？"
+    try
+        tell application (path to frontmost application as text)
+            set res to display dialog msg with title "彻底退出应用 (Option+Shift+Q)" buttons {"取消", "彻底退出"} default button "彻底退出" cancel button "取消"
+            return button returned of res
+        end tell
+    on error errMsg number errNum
+        if errNum is -128 then
+            return "取消"
+        end if
+        activate
+        try
+            set res to display dialog msg with title "彻底退出应用 (Option+Shift+Q)" buttons {"取消", "彻底退出"} default button "彻底退出" cancel button "取消"
+            return button returned of res
+        on error
+            return "取消"
+        end try
+    end try
+end run
+APPLESCRIPT
+)"
+
+if [ "$CHOICE" = "彻底退出" ]; then
+    if [ -n "$BUNDLE_ID" ]; then
+        osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 || kill -TERM "$APP_PID" 2>/dev/null || true
+    elif [ -n "$APP_PID" ]; then
+        kill -TERM "$APP_PID" 2>/dev/null || true
+    fi
+fi
