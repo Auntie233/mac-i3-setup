@@ -25,6 +25,7 @@ DO_LAUNCHER=0
 DO_THEMES=0
 DO_CLI=0
 DO_DB=0
+DO_DOCK=0
 DO_WALLPAPERS=1
 
 usage() {
@@ -41,6 +42,7 @@ Options:
   --themes         Deploy 5 Tai themes, generate Terminal profiles, fetch wallpapers
   --cli            Install Antigravity CLI (agy) + OpenAI Codex CLI (codex)
   --db             Install Beekeeper Studio + LazySQL + Tiny RDM
+  --dock           Configure compact auto-hiding macOS Dock (36px, no recents)
   --configs-only   Only deploy configs, scripts, TaiLauncher, and themes (skip app downloads)
   --no-wallpapers  Skip cloning private omarchy-themes repo for wallpapers
   -h, --help       Show this help
@@ -48,18 +50,19 @@ EOF
 }
 
 if [ "$#" -eq 0 ]; then
-    DO_WM=1; DO_TERMINAL=1; DO_LAUNCHER=1; DO_THEMES=1; DO_CLI=1; DO_DB=1
+    DO_WM=1; DO_TERMINAL=1; DO_LAUNCHER=1; DO_THEMES=1; DO_CLI=1; DO_DB=1; DO_DOCK=1
 else
     while [ "$#" -gt 0 ]; do
         case "$1" in
-            --all)           DO_WM=1; DO_TERMINAL=1; DO_LAUNCHER=1; DO_THEMES=1; DO_CLI=1; DO_DB=1 ;;
+            --all)           DO_WM=1; DO_TERMINAL=1; DO_LAUNCHER=1; DO_THEMES=1; DO_CLI=1; DO_DB=1; DO_DOCK=1 ;;
             --wm)            DO_WM=1 ;;
             --terminal)      DO_TERMINAL=1 ;;
             --launcher)      DO_LAUNCHER=1 ;;
             --themes)        DO_THEMES=1 ;;
             --cli)           DO_CLI=1 ;;
             --db)            DO_DB=1 ;;
-            --configs-only)  DO_LAUNCHER=1; DO_THEMES=1; DO_WM=2; DO_TERMINAL=2 ;;
+            --dock)          DO_DOCK=1 ;;
+            --configs-only)  DO_LAUNCHER=1; DO_THEMES=1; DO_WM=2; DO_TERMINAL=2; DO_DOCK=1 ;;
             --no-wallpapers) DO_WALLPAPERS=0 ;;
             -h|--help)       usage; exit 0 ;;
             *)               echo "Unknown option: $1" >&2; usage; exit 1 ;;
@@ -290,6 +293,17 @@ EOF
     nohup "$app/Contents/MacOS/TaiLauncher" >/dev/null 2>&1 &
 }
 
+configure_dock() {
+    log "Configuring compact auto-hiding macOS Dock..."
+    defaults write com.apple.dock autohide -bool true
+    defaults write com.apple.dock tilesize -int 36
+    defaults write com.apple.dock magnification -bool false
+    defaults write com.apple.dock show-recents -bool false
+    defaults write com.apple.dock autohide-delay -float 0.12
+    defaults write com.apple.dock autohide-time-modifier -float 0.18
+    killall Dock 2>/dev/null || true
+}
+
 main() {
     check_prereqs
     ensure_path
@@ -299,6 +313,7 @@ main() {
     [ "$DO_DB" -gt 0 ]       && install_db_tools
     [ "$DO_THEMES" -gt 0 ]   && install_themes
     [ "$DO_LAUNCHER" -gt 0 ] && install_launcher
+    [ "$DO_DOCK" -gt 0 ]     && configure_dock
 
     cat <<'EOF'
 
