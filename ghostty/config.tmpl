@@ -11,9 +11,9 @@ quit-after-last-window-closed = true
 background-opacity = 0.85
 background-blur = 20
 
-# 字体与渲染（Sarasa Term SC：英文 0.5em + 汉字 1.0em 原生等宽方块字，无需压格子）
-font-family = "Sarasa Term SC"
-font-size = 14
+# 字体与渲染：英文/代码用 Ghostty 内置 JetBrains Mono，中文/全角标点映射为 Sarasa Term SC
+font-size = 13
+font-codepoint-map = U+2E80-U+9FFF,U+F900-U+FAFF,U+FF00-U+FFEF=Sarasa Term SC
 
 # 动态加载 tai-theme 生成的当前主题配色与透明度
 config-file = ?__HOME__/.config/tai-themes/ghostty-theme.conf

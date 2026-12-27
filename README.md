@@ -7,7 +7,7 @@
 | 模块 | 组件 | 核心特性 |
 | --- | --- | --- |
 | **平铺窗口管理** | **AeroSpace** + **JankyBorders** | `Option` 作为 `$mod`，1-9 数字工作区无动画秒切、Hyprland 同款彩色聚焦边框、自动浮动小窗 |
-| **无边框半透明终端** | **Ghostty** + **Sarasa Term SC** | 隐藏 macOS 红黄绿标题栏 + 原生毛玻璃半透明 + 关窗即退 + 更纱黑体终端版（英文 0.5em / 汉字 1.0em 原生工整对齐） |
+| **无边框半透明终端** | **Ghostty** + **JetBrains Mono / Sarasa Term SC** | 隐藏 macOS 红黄绿标题栏 + 原生毛玻璃半透明 + 关窗即退 + 中英文分离（英文 JetBrains Mono、中文更纱黑体） |
 | **纯净原生启动器** | **TaiLauncher**（自研 Swift/AppKit） | 类似 Linux `rofi`，零冗余无 Store，自动同步当前主题配色与毛玻璃，支持中/英/拼音缩写搜索，常驻内存极低 |
 | **5 套联动主题** | **`tai-theme`**（移植自 `omarchy-themes`） | 一键联动：桌面壁纸 + macOS 深浅模式 + JankyBorders 边框色 + AeroSpace 间距 + Ghostty & Terminal 配色 |
 | **AI CLI 套件** | **Antigravity CLI (`agy`)** + **Codex CLI (`codex`)** | 官方原生安装包 + 封装为 `Option + D` 可直接用 Ghostty 启动的 `.app` |
