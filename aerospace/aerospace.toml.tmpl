@@ -37,16 +37,9 @@ outer.bottom     = 8
 outer.top        = 8
 outer.right      = 8
 
-# 多屏分配：1~8 固定在主屏，9 固定在副屏（拔掉副屏时 9 自动回退到主屏）
+# 多屏分配：仅固定工作区 9 兜底副屏（拔掉副屏自动回退主屏）；
+# 1~8 不锁死，保留 Option + Shift + Tab 自由切屏的能力
 [workspace-to-monitor-force-assignment]
-1 = 'main'
-2 = 'main'
-3 = 'main'
-4 = 'main'
-5 = 'main'
-6 = 'main'
-7 = 'main'
-8 = 'main'
 9 = ['secondary', 'main']
 
 # ==============================================================================
