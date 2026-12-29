@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Single-instance Ghostty window launcher for macOS (Ghostty 1.4+ AppleScript)
+# Usage:
+#   tai-ghostty [--cwd DIR] [--cmd COMMAND_STRING]
+#
+# Always reuses the running Ghostty instance so macOS Dock only ever shows one Ghostty icon.
+
+CWD=""
+CMD=""
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --cwd)
+            CWD="${2:-}"
+            shift 2
+            ;;
+        --cmd)
+            CMD="${2:-}"
+            shift 2
+            ;;
+        *)
+            shift
+            ;;
+    esac
+done
+
+open_fresh() {
+    local args=()
+    if [ -n "$CWD" ]; then
+        args+=("--working-directory=$CWD")
+    fi
+    if [ -n "$CMD" ]; then
+        args+=("-e" "/bin/zsh" "-lic" "$CMD")
+    fi
+    if [ "${#args[@]}" -gt 0 ]; then
+        exec /usr/bin/open -a /Applications/Ghostty.app --args "${args[@]}"
+    else
+        exec /usr/bin/open -a /Applications/Ghostty.app
+    fi
+}
+
+FULL_CMD=""
+if [ -n "$CMD" ]; then
+    esc_cmd=${CMD//\'/\'\\\'\'}
+    FULL_CMD="/bin/zsh -lic '$esc_cmd'"
+fi
+
+RESULT="$(/usr/bin/osascript - "$CWD" "$FULL_CMD" <<'APPLESCRIPT' 2>/dev/null || true
+on run argv
+    set targetDir to item 1 of argv
+    set targetCmd to item 2 of argv
+    if application "Ghostty" is not running then
+        return "NOT_RUNNING"
+    end if
+    tell application "Ghostty"
+        if targetDir is "" and targetCmd is "" then
+            set w to new window
+        else
+            set cfg to new surface configuration
+            if targetDir is not "" then
+                set initial working directory of cfg to targetDir
+            end if
+            if targetCmd is not "" then
+                set command of cfg to targetCmd
+            end if
+            set w to new window with configuration cfg
+        end if
+        activate
+        activate window w
+    end tell
+    return "OK"
+end run
+APPLESCRIPT
+)"
+
+if [ "$RESULT" = "OK" ]; then
+    exit 0
+fi
+
+open_fresh

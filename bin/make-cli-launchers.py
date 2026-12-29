@@ -88,17 +88,18 @@ def main():
                 "}\n"
             )
         else:
-            cmd = f'cd "$HOME" && exec "{a["bin"]}"'
+            tai_ghostty_esc = str(LOCAL_BIN / "tai-ghostty").replace("\\", "\\\\").replace('"', '\\"')
+            home_esc = str(Path.home()).replace("\\", "\\\\").replace('"', '\\"')
+            cmd = f'exec "{a["bin"]}"'
             cmd_esc = cmd.replace("\\", "\\\\").replace('"', '\\"')
             c_src = (
                 "#include <unistd.h>\n"
                 "int main(void) {\n"
                 "    char *argv[] = {\n"
-                '        "/usr/bin/open", "-na", "/Applications/Ghostty.app",\n'
-                f'        "--args", "-e", "/bin/zsh", "-lic", "{cmd_esc}",\n'
+                f'        "{tai_ghostty_esc}", "--cwd", "{home_esc}", "--cmd", "{cmd_esc}",\n'
                 "        NULL\n"
                 "    };\n"
-                '    execv("/usr/bin/open", argv);\n'
+                f'    execv("{tai_ghostty_esc}", argv);\n'
                 "    return 1;\n"
                 "}\n"
             )

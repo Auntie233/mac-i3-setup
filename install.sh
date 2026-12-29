@@ -192,8 +192,9 @@ install_terminal() {
         fi
     fi
 
-    log "Deploying Ghostty borderless translucent config..."
+    log "Deploying Ghostty borderless translucent config and single-instance launcher..."
     render_tmpl "$REPO_DIR/ghostty/config.tmpl" "$GHOSTTY_DIR/config"
+    install -m 755 "$REPO_DIR/bin/tai-ghostty" "$LOCAL_BIN/tai-ghostty"
     if [ -x "/Applications/Ghostty.app/Contents/MacOS/ghostty" ]; then
         /Applications/Ghostty.app/Contents/MacOS/ghostty +validate-config
     fi

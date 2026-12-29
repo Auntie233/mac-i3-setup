@@ -54,8 +54,8 @@ outer.right      = 8
 # ==============================================================================
 [mode.main.binding]
 
-    # Option + Enter：新建无标题栏毛玻璃半透明 Ghostty 终端
-    alt-enter = 'exec-and-forget open -na /Applications/Ghostty.app'
+    # Option + Enter：新建无标题栏毛玻璃半透明 Ghostty 终端（单实例复用，不产生多余 Dock 图标）
+    alt-enter = 'exec-and-forget __HOME__/.local/bin/tai-ghostty'
 
     # Option + D：毫秒级呼出纯净自研启动器 TaiLauncher（类似 i3 rofi）
     alt-d = 'exec-and-forget __HOME__/.local/bin/tai-launcher'
@@ -192,4 +192,8 @@ run = 'layout floating'
 
 [[on-window-detected]]
 if.app-id = 'local.maci3.tai-launcher'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'pro.betterdisplay.BetterDisplay'
 run = 'layout floating'
